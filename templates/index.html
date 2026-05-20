@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Pilot Health Assistant</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background: #020617;
+    color: white;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 40px 20px;
+}
+
+h1 {
+    font-size: 30px;
+    margin-bottom: 25px;
+}
+
+/* STATS */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.card {
+    padding: 15px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.05);
+    text-align: center;
+}
+
+.big {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+/* STATUS */
+.status {
+    padding: 15px;
+    text-align: center;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+/* SECTION */
+.section {
+    margin-bottom: 20px;
+}
+
+.item {
+    background: rgba(255,255,255,0.06);
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
+.warning {
+    color: #f87171;
+    font-weight: bold;
+    margin-bottom: 10px;
+    font-size: 15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>✈️ Pilot Health Assistant</h1>
+
+<!-- VITALS -->
+<div class="stats">
+    <div class="card">
+        <div>❤️ HR</div>
+        <div class="big" id="hr">--</div>
+    </div>
+    <div class="card">
+        <div>🫁 SpO₂</div>
+        <div class="big" id="spo2">--</div>
+    </div>
+    <div class="card">
+        <div>🌡 Temp</div>
+        <div class="big" id="temp">--</div>
+    </div>
+    <div class="card">
+        <div>🩸 BP</div>
+        <div class="big" id="bp">--</div>
+    </div>
+    <div class="card">
+        <div>💓 HRV</div>
+        <div class="big" id="hrv">--</div>
+    </div>
+    <div class="card">
+        <div>🧠 Stress</div>
+        <div class="big" id="stress">--</div>
+    </div>
+    <div class="card">
+        <div>🛩 G-Force</div>
+        <div class="big" id="g">--</div>
+    </div>
+</div>
+
+<!-- STATUS -->
+<div id="statusBox" class="status">--</div>
+
+<!-- WARNING -->
+<div id="warning" class="warning"></div>
+
+<!-- ADVICE -->
+<div class="section">
+    <h3>Advice</h3>
+    <div id="advice"></div>
+</div>
+
+<!-- ACTIONS -->
+<div class="section">
+    <h3>Actions</h3>
+    <div id="actions"></div>
+</div>
+
+<!-- PRECAUTIONS -->
+<div class="section">
+    <h3>Precautions</h3>
+    <div id="precautions"></div>
+</div>
+
+</div>
+
+<script>
+
+function updateData() {
+
+    fetch("/data")
+    .then(res => res.json())
+    .then(data => {
+
+        if (!data.vitals) return;
+
+        // VITALS
+        document.getElementById("hr").innerText     = data.vitals.hr     + " bpm";
+        document.getElementById("spo2").innerText   = data.vitals.spo2   + " %";
+        document.getElementById("bp").innerText     = data.vitals.bp     + " mmHg";
+        document.getElementById("temp").innerText   = data.vitals.temp   + " °C";
+        document.getElementById("hrv").innerText    = data.vitals.hrv    + " ms";
+        document.getElementById("stress").innerText = data.vitals.stress;
+        document.getElementById("g").innerText      = data.vitals.g      + " g";
+
+        // STATUS
+        let cond = data.condition;
+        let box  = document.getElementById("statusBox");
+
+        if (cond === "Emergency") {
+            box.style.background = "rgba(255,0,0,0.3)";
+            box.innerText = "🔴 EMERGENCY";
+        }
+        else if (cond === "Stress" || cond === "Hypoxia") {
+            box.style.background = "rgba(255,165,0,0.3)";
+            box.innerText = "🟠 HIGH RISK";
+        }
+        else if (cond === "Fatigue") {
+            box.style.background = "rgba(255,255,0,0.25)";
+            box.innerText = "🟡 WARNING";
+        }
+        else {
+            box.style.background = "rgba(0,255,0,0.25)";
+            box.innerText = "🟢 NORMAL";
+        }
+
+        // WARNING
+        document.getElementById("warning").innerText = data.warning || "";
+
+        // ADVICE
+        let advDiv = document.getElementById("advice");
+        advDiv.innerHTML = "";
+        (data.advice || []).forEach(a => {
+            let d = document.createElement("div");
+            d.className = "item";
+            d.innerText = "• " + a;
+            advDiv.appendChild(d);
+        });
+
+        // ACTIONS
+        let actDiv = document.getElementById("actions");
+        actDiv.innerHTML = "";
+        (data.actions || []).forEach(a => {
+            let d = document.createElement("div");
+            d.className = "item";
+            d.innerText = "• " + a;
+            actDiv.appendChild(d);
+        });
+
+        // PRECAUTIONS
+        let preDiv = document.getElementById("precautions");
+        preDiv.innerHTML = "";
+        (data.precautions || []).forEach(p => {
+            let d = document.createElement("div");
+            d.className = "item";
+            d.innerText = "• " + p;
+            preDiv.appendChild(d);
+        });
+
+    })
+    .catch(err => console.log("Error:", err));
+}
+
+setInterval(updateData, 2000);
+
+</script>
+
+</body>
+</html>

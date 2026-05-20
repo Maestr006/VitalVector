@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>ATC Health Monitoring Dashboard</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background: #020617;
+    color: white;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 30px;
+}
+
+h1 {
+    margin-bottom: 20px;
+}
+
+/* VITAL GRID */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: rgba(255,255,255,0.05);
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.big {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+/* STATUS */
+.status {
+    text-align: center;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+/* GRAPH */
+canvas {
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    padding: 10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🛫 ATC Health Monitoring Dashboard</h1>
+
+<!-- VITALS -->
+<div class="stats">
+    <div class="card"><div>HR</div><div class="big" id="hr">--</div></div>
+    <div class="card"><div>SpO₂</div><div class="big" id="spo2">--</div></div>
+    <div class="card"><div>Temp</div><div class="big" id="temp">--</div></div>
+
+    <div class="card"><div>BP</div><div class="big" id="bp">--</div></div>
+    <div class="card"><div>HRV</div><div class="big" id="hrv">--</div></div>
+    <div class="card"><div>G-Force</div><div class="big" id="g">--</div></div>
+</div>
+
+<!-- STATUS -->
+<div id="statusBox" class="status">Waiting...</div>
+
+<!-- GRAPH -->
+<canvas id="healthChart" height="120"></canvas>
+
+</div>
+
+<script>
+
+// ------------------------------
+// GRAPH SETUP
+// ------------------------------
+
+const ctx = document.getElementById('healthChart').getContext('2d');
+
+const chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: [],
+        datasets: [
+            { label: "HR (bpm)", data: [], borderColor: "red", fill: false },
+            { label: "SpO2 (%)", data: [], borderColor: "cyan", fill: false },
+            { label: "Temp (°C)", data: [], borderColor: "orange", fill: false },
+            { label: "BP (mmHg)", data: [], borderColor: "yellow", fill: false },
+            { label: "HRV (ms)", data: [], borderColor: "green", fill: false },
+            { label: "G (g)", data: [], borderColor: "purple", fill: false }
+        ]
+    },
+    options: {
+        responsive: true,
+        animation: false,
+        scales: {
+            x: { ticks: { color: "white" } },
+            y: { ticks: { color: "white" } }
+        },
+        plugins: {
+            legend: {
+                labels: { color: "white" }
+            }
+        }
+    }
+});
+
+// ------------------------------
+// FETCH DATA
+// ------------------------------
+
+let counter = 0;
+
+function updateData(){
+
+    fetch("/get_data")
+    .then(res => res.json())
+    .then(data => {
+
+        if(!data || data.condition === "Waiting...") return;
+
+        // -------------------
+        // UPDATE NUMBERS WITH UNITS
+        // -------------------
+
+        document.getElementById("hr").innerText = data.hr + " bpm";
+        document.getElementById("spo2").innerText = data.spo2 + " %";
+        document.getElementById("temp").innerText = data.temp + " °C";
+        document.getElementById("bp").innerText = data.bp + " mmHg";
+        document.getElementById("hrv").innerText = data.hrv + " ms";
+        document.getElementById("g").innerText = data.g + " g";
+
+        // -------------------
+        // STATUS
+        // -------------------
+
+        let box = document.getElementById("statusBox");
+
+        if(data.condition === "Emergency"){
+            box.style.background="rgba(255,0,0,0.4)";
+            box.innerText="🔴 EMERGENCY";
+        }
+        else if(data.condition === "Stress" || data.condition === "Hypoxia"){
+            box.style.background="rgba(255,165,0,0.4)";
+            box.innerText="🟠 HIGH RISK";
+        }
+        else if(data.condition === "Fatigue"){
+            box.style.background="rgba(255,255,0,0.3)";
+            box.innerText="🟡 WARNING";
+        }
+        else{
+            box.style.background="rgba(0,255,0,0.3)";
+            box.innerText="🟢 NORMAL";
+        }
+
+        // -------------------
+        // GRAPH UPDATE
+        // -------------------
+
+        counter++;
+
+        chart.data.labels.push(counter);
+
+        chart.data.datasets[0].data.push(data.hr);
+        chart.data.datasets[1].data.push(data.spo2);
+        chart.data.datasets[2].data.push(data.temp);
+        chart.data.datasets[3].data.push(data.bp);
+        chart.data.datasets[4].data.push(data.hrv);
+        chart.data.datasets[5].data.push(data.g);
+
+        // limit points
+        if(chart.data.labels.length > 20){
+            chart.data.labels.shift();
+            chart.data.datasets.forEach(d => d.data.shift());
+        }
+
+        chart.update();
+
+    })
+    .catch(err => console.log("Error:", err));
+}
+
+setInterval(updateData, 2000);
+
+</script>
+
+</body>
+</html>

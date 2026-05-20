@@ -1,0 +1,149 @@
+{
+  "Normal": {
+    "low": {
+      "advice": [
+        "Maintain normal routine",
+        "Ensure proper hydration and posture"
+      ],
+      "actions": [
+        "Continue periodic monitoring"
+      ],
+      "precautions": [
+        "Avoid prolonged inactivity"
+      ],
+      "warning": ""
+    },
+    "high": {
+      "advice": [
+        "All vitals optimal — continue operation"
+      ],
+      "actions": [],
+      "precautions": [],
+      "warning": ""
+    }
+  },
+
+  "Fatigue": {
+    "low": {
+      "advice": [
+        "Take short controlled breaks",
+        "Reduce physical and mental strain"
+      ],
+      "actions": [
+        "Perform light stretching",
+        "Adjust posture"
+      ],
+      "precautions": [
+        "Avoid continuous workload without rest"
+      ],
+      "warning": "⚠️ Mild fatigue detected — monitor closely"
+    },
+    "high": {
+      "advice": [
+        "Stop current activity immediately",
+        "Enter full rest mode"
+      ],
+      "actions": [
+        "Transfer responsibilities if possible",
+        "Avoid operating critical systems"
+      ],
+      "precautions": [
+        "Do not resume activity until fully recovered"
+      ],
+      "warning": "🚨 Severe fatigue — immediate rest required"
+    }
+  },
+
+  "Hypoxia": {
+    "low": {
+      "advice": [
+        "Focus on controlled breathing",
+        "Increase oxygen intake gradually"
+      ],
+      "actions": [
+        "Adjust posture upright",
+        "Check surrounding conditions"
+      ],
+      "precautions": [
+        "Monitor oxygen levels closely"
+      ],
+      "warning": "⚠️ Oxygen level slightly reduced"
+    },
+    "high": {
+      "advice": [
+        "Use oxygen support immediately",
+        "Treat as critical oxygen deficiency"
+      ],
+      "actions": [
+        "Activate emergency oxygen system",
+        "Seek immediate assistance"
+      ],
+      "precautions": [
+        "Do not continue operation without stabilization"
+      ],
+      "warning": "🚨 Critical oxygen deficiency detected"
+    }
+  },
+
+  "Stress": {
+    "low": {
+      "advice": [
+        "Take a brief mental pause",
+        "Focus on controlled breathing"
+      ],
+      "actions": [
+        "Slow down task execution",
+        "Reduce multitasking"
+      ],
+      "precautions": [
+        "Avoid high-pressure decisions temporarily"
+      ],
+      "warning": "⚠️ Elevated stress detected — performance may be affected"
+    },
+    "high": {
+      "advice": [
+        "Stop critical tasks immediately",
+        "Stabilize mental condition"
+      ],
+      "actions": [
+        "Perform relaxation techniques",
+        "Seek assistance if required"
+      ],
+      "precautions": [
+        "Do not make critical decisions under stress"
+      ],
+      "warning": "🚨 High stress — decision-making compromised"
+    }
+  },
+
+  "Emergency": {
+    "low": {
+      "advice": [
+        "Treat condition as potentially critical",
+        "Prepare for escalation immediately"
+      ],
+      "actions": [
+        "Prepare emergency protocols",
+        "Maintain communication with ATC"
+      ],
+      "precautions": [
+        "Be ready for immediate response"
+      ],
+      "warning": "⚠️ Abnormal condition detected — stay alert"
+    },
+    "high": {
+      "advice": [
+        "Immediate medical attention required",
+        "Treat as critical emergency"
+      ],
+      "actions": [
+        "Trigger emergency protocol",
+        "Ensure rapid response activation"
+      ],
+      "precautions": [
+        "Do not delay intervention"
+      ],
+      "warning": "🚨 CRITICAL EMERGENCY — immediate action required"
+    }
+  }
+}
